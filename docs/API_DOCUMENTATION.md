@@ -1,6 +1,6 @@
 # ForestShield — API documentation
 
-**Last updated:** March 2026.
+**Last updated:** April 2026.
 
 ## Base URLs
 
@@ -35,6 +35,9 @@ Field names match DynamoDB / API responses:
 | `riskLevel` | string | `LOW` \| `MEDIUM` \| `HIGH` |
 | `spreadRateKmh` | number | From Cloud Run or heuristic |
 | `nearestFireDistance` | number | km; **`-1`** if unknown |
+| `riskFactors` | string[] | Driving factors e.g. `["moderate humidity"]` |
+| `recommendedAction` | string | Decision-support text based on risk level |
+| `explanation` | string | Human-readable summary of risk drivers |
 
 **Naming:** Use **`nearestFireDistance`** (not `nearestFireKm`) end-to-end.
 
@@ -45,14 +48,14 @@ Field names match DynamoDB / API responses:
 ## Operations (AWS, shipped)
 
 - **DLQ:** SQS queue (e.g. **`wildfire-sensor-pipeline-dlq`**) for failed **processing** Lambda async invokes and (when configured) **IoT rule** error actions — inspect messages for bad payloads.
-- **Alarms:** CloudWatch **errors**, **throttles**, **duration p95** on **`wildfire-process-sensor-data`** and **`wildfire-api-handler`**. Diagram-level summary: **`ARCHITECTURE.md`**; re-run checks: **`PRODUCTION_VERIFICATION.md`**.
+- **Alarms:** CloudWatch **errors**, **throttles**, **duration p95** on **`wildfire-process-sensor-data`** and **`wildfire-api-handler`**, plus **DLQ depth** (`ApproximateNumberOfMessagesVisible ≥ 1`). 7 alarms total. Diagram-level summary: **`ARCHITECTURE.md`**; re-run checks: **`PRODUCTION_VERIFICATION.md`**.
 
 ## Environment variables (summary)
 
 **Processing Lambda (`process_sensor_data`):**
 
 - `DYNAMODB_TABLE` — required in AWS
-- `NASA_MAP_KEY` — optional; enables FIRMS area CSV (Ontario bbox), else country CSV
+- `NASA_MAP_KEY` — optional; enables FIRMS area CSV (Canada-wide bbox for risk scoring), else country CSV
 - `CLOUD_RUN_PREDICT_URL` — optional; full URL to `POST /predict`
 - `CLOUD_RUN_TIMEOUT_SEC` — optional; default short; increase if Cloud Run is slow
 

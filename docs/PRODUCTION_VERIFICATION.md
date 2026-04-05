@@ -2,7 +2,7 @@
 
 **Purpose:** Repeatable checks that production matches what the **React app** and **API Lambda** expect, plus optional AWS health for the pipeline and monitoring you have configured.
 
-**Last full run:** March 22, 2026 — **all automated checks passed** (see table below).
+**Last full run:** April 5, 2026 — **all automated checks passed** (see table below).
 
 ---
 
@@ -12,25 +12,25 @@
 |-------|--------|
 | **Public API** | `GET /sensors`, `GET /sensor/{id}`, `GET /risk-map`, `GET /nasa-fires` — HTTP 200, JSON shape (see [API_DOCUMENTATION.md](./API_DOCUMENTATION.md)). |
 | **Browser integration** | `Access-Control-Allow-Origin` on **GET** `/sensors` (required for the dashboard; do not rely on **HEAD**, which API Gateway may not map). |
-| **AWS (optional)** | Processing Lambda **DLQ** configured; IoT rule **error action**; at least four **`wildfire-*`** CloudWatch alarms (full stack has six: errors, throttles, p95 × two Lambdas). |
+| **AWS (optional)** | Processing Lambda **DLQ** configured; IoT rule **error action**; at least four **`wildfire-*`** CloudWatch alarms (full stack has seven: errors, throttles, p95 × two Lambdas + DLQ depth). |
 | **Local repo** | `forestshield-frontend` **`npm run build`**; `forestshield-infrastructure/aws` **`terraform validate`**. |
 
 **Not covered here:** ESP32 hardware, Cloud Run availability (only indirectly via enriched sensor rows), SNS/email on alarms, full `terraform plan` vs remote state.
 
 ---
 
-## Latest recorded results (March 22, 2026)
+## Latest recorded results (April 5, 2026)
 
 | Check | Result | Notes |
 |-------|--------|--------|
-| GET `/sensors` | PASS | 200; non-empty list; `deviceId`, `timestamp`, `riskScore` present |
+| GET `/sensors` | PASS | 200; 3 sensors online; `deviceId`, `timestamp`, `riskScore` present |
 | GET `/sensor/{id}` | PASS | 200 for live `deviceId` from `/sensors` |
-| GET `/risk-map` | PASS | 200; points include `deviceId`, `lat`, `lng` |
-| GET `/nasa-fires` | PASS | 200; `fires[]` with `latitude` / `longitude`; count aligned with FIRMS |
+| GET `/risk-map` | PASS | 200; 6,978 points; `deviceId`, `lat`, `lng` present |
+| GET `/nasa-fires` | PASS | 200; `fires[]` with `latitude` / `longitude`; southern Ontario bbox |
 | CORS on GET `/sensors` | PASS | `Access-Control-Allow-Origin: *` |
-| Lambda DLQ (`process_sensor_data`) | PASS | Target SQS `wildfire-sensor-pipeline-dlq` |
+| Lambda DLQ (`process_sensor_data`) | PASS | Target SQS `wildfire-sensor-pipeline-dlq`; 0 messages |
 | IoT rule error action | PASS | SQS DLQ + IAM role |
-| CloudWatch alarms | PASS | 6× `wildfire-*` |
+| CloudWatch alarms | PASS | 7× `wildfire-*` (incl. DLQ depth alarm) |
 | Frontend build | PASS | Production build OK |
 | Terraform validate | PASS | `forestshield-infrastructure/aws` |
 

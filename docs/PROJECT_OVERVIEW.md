@@ -575,9 +575,10 @@ Authoritative for **as-built** behavior; use for demos and grading alignment.
 | **ML inference** | **`process_sensor_data`** → **`CLOUD_RUN_PREDICT_URL`** (POST JSON); rule-based fallback; persists **`riskLevel`**, **`spreadRateKmh`**. |
 | **API reads** | **`api_handler`** returns persisted fields; **`sensor_enrichment`** backfills legacy DynamoDB rows. |
 | **Risk map query** | DynamoDB scan uses **`Attr('timestamp')`** for the 24h window. |
-| **NASA on map** | React app: **`GET /api/nasa-fires`** every ~3 min; **NASA FIRMS** toggle + orange **`CircleMarker`** hotspots (API Lambda needs **`NASA_MAP_KEY`**). |
-| **Git** | Teammate PR #9 closed; **`forestshield-backend` `main`** (`Project-GreenGuard`) is the integration line. |
-| **Scope (your team)** | **Out:** SNS, CloudFront, heavy GuardDuty/monitoring, evacuation product expansion. **In:** DLQ, Terraform vs reality, light alarms, reports, device ops, monorepo hygiene. |
+| **NASA on map** | React app: **`GET /api/nasa-fires`** every ~3 min; **NASA FIRMS** toggle + orange **`CircleMarker`** hotspots (API Lambda needs **`NASA_MAP_KEY`**). API bbox: southern Ontario (`-83.5,41.5,-74.5,45.5`); processing Lambda bbox: Canada-wide (`-141.0,41.5,-52.6,83.5`). |
+| **AI insights** | Processing Lambda persists `riskFactors[]`, `recommendedAction`, `explanation` alongside risk scores; API handler exposes these on all sensor/risk-map responses. |
+| **Git** | PRs #9 and #13 merged; **`forestshield-backend` `main`** (`Project-GreenGuard`) is the integration line. |
+| **Scope (your team)** | **Out:** SNS, CloudFront, heavy GuardDuty/monitoring, evacuation product expansion. **In:** DLQ + DLQ depth alarm (7 alarms total), Terraform vs reality, light alarms, reports, device ops, monorepo hygiene. |
 | **Production checks** | **`docs/PRODUCTION_VERIFICATION.md`**: scripted API + CORS + optional AWS (DLQ, IoT error action, alarms) + local build / Terraform validate. Monorepo scripts: **`verify-production.sh`**, **`check-prod-health.sh`**. |
 
 For demos, use **§18** in this document and **[PRODUCTION_VERIFICATION.md](./PRODUCTION_VERIFICATION.md)** for what to show as “running in prod.”

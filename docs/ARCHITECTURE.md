@@ -1,6 +1,6 @@
 # ForestShield — system architecture
 
-**Last updated:** March 2026 (aligned with shipped AWS + React app).
+**Last updated:** April 2026 (aligned with shipped AWS + React app).
 
 ## High-level architecture
 
@@ -62,14 +62,14 @@
 
 ### Lambda: `wildfire-process-sensor-data`
 
-- Enriches readings, FIRMS distance, **rule-based and/or Cloud Run** scoring.
+- Enriches readings, FIRMS distance (Canada-wide bbox), **rule-based and/or Cloud Run** scoring. Persists `riskFactors`, `recommendedAction`, `explanation` alongside scores.
 - Env: `DYNAMODB_TABLE`, `NASA_MAP_KEY`, `CLOUD_RUN_PREDICT_URL`, `CLOUD_RUN_TIMEOUT_SEC` (see API doc).
 - **Dead-letter queue:** failed async invokes → **SQS** (same operational pattern as IoT errors).
 
 ### DynamoDB
 
 - Table name environment-specific (e.g. **`WildfireSensorData`** in prod).
-- Important attributes: `riskScore`, `riskLevel`, `spreadRateKmh`, `nearestFireDistance`, `temperature`, `humidity`, `lat`, `lng`, `ttl`.
+- Important attributes: `riskScore`, `riskLevel`, `spreadRateKmh`, `nearestFireDistance`, `riskFactors`, `recommendedAction`, `explanation`, `temperature`, `humidity`, `lat`, `lng`, `ttl`.
 
 ### Lambda: `wildfire-api-handler`
 
@@ -107,7 +107,7 @@
 ## Observability (shipped, light)
 
 - **CloudWatch Logs** for both Lambdas.  
-- **CloudWatch alarms** (example naming): `wildfire-process-sensor-errors`, `wildfire-api-handler-errors`, throttles, **p95 duration** — see **`PRODUCTION_VERIFICATION.md`**.  
+- **CloudWatch alarms** (7 total): errors, throttles, p95 duration × 2 Lambdas + **DLQ depth** (`wildfire-sensor-pipeline-dlq-depth`) — see **`PRODUCTION_VERIFICATION.md`**.
 - **SQS DLQ** for poison messages / failed rule actions.
 
 ## Cost and scale
@@ -123,4 +123,4 @@
 
 ---
 
-**Document version:** 1.1  
+**Document version:** 1.2
